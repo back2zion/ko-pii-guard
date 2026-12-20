@@ -1,22 +1,53 @@
 # ko-pii-guard
 
-Detect and mask Korean personal information in one line, built on [Microsoft Presidio](https://github.com/microsoft/presidio).
+**Mask Korean personal information before it reaches an LLM, a RAG index or your logs.**
+Rules catch resident/foreigner/business registration, driver's license and passport numbers,
+phones, emails, cards and bank accounts — and an optional local model also catches
+**Korean person names in running text** (`이상 씨가 왔습니다` vs. `이상 없습니다`).
+Built on [Microsoft Presidio](https://github.com/microsoft/presidio), with its Korean recognizers,
+Korean phone ranges and Korean context words already configured.
+
+For Korean development teams that screen prompts, documents and logs in LLM and RAG pipelines.
+
+```bash
+pip install ko-pii-guard
+```
 
 ```python
 from ko_pii_guard import KoreanPIIGuard
 
 guard = KoreanPIIGuard()
-guard.mask("홍길동 고객(주민번호 900101-1234567, 연락처 010-0000-0000)의 서류입니다")
-# '홍길동 고객(주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>)의 서류입니다'
+guard.mask("주민번호 900101-1234567, 연락처 010-0000-0000")
+# '주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>'
 ```
 
-[한국어 안내](#한국어-안내)
+Names in sentences are opt-in. The `ner` extra and pinned model download are part of the
+unreleased 0.3.0 checkout; see [setup](#experimental-names-and-addresses-in-sentences).
 
-[제품 요구사항과 개발 우선순위](https://github.com/back2zion/ko-pii-guard/blob/main/docs/PRD.md)
+```python
+from ko_pii_guard import SUPPORTED_ENTITIES, KoreanPIIGuard
+from ko_pii_guard.ner import KoreanNER
 
-This checkout includes **unreleased improvements** beyond PyPI v0.2.0. Use the
-[development installation](#development) to try them. See [evaluation results and
-reproduction commands](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md) and [account-format sources](https://github.com/back2zion/ko-pii-guard/blob/main/docs/account-format-sources.md).
+guard = KoreanPIIGuard(entities=SUPPORTED_ENTITIES, ner=KoreanNER.from_pretrained())
+guard.mask("이상 씨가 서류를 제출했습니다.")  # '<KR_NAME> 씨가 서류를 제출했습니다.'
+```
+
+**Name detection accuracy** — public KDPII v1 conversational test set, 4,890 sentences,
+176 name spans, exact span and type:
+
+| Setting | F1 | Precision | Recall | Names fully masked | Name-free sentences flagged |
+|---|---:|---:|---:|---:|---:|
+| Optional local NER (E5, threshold 0.9) | **86.88%** | 89.22% | 84.66% | 159/176 | 8/4,722 |
+| Rules only (default) | 0% | 0% | 0% | 1/176 | — |
+
+Source: [`kdpii-full-test-e5-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-e5-accuracy-2026-10-14.json),
+[`kdpii-full-test-rules-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-rules-accuracy-2026-10-14.json);
+method in [evaluation](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md). This is public conversational data, not business
+documents: accuracy on your own records is not verified. Identifier accuracy is under
+[Accuracy](#accuracy--default-identifier-profile).
+
+[한국어 안내](#한국어-안내) · [Product requirements](https://github.com/back2zion/ko-pii-guard/blob/main/docs/PRD.md) ·
+[Account-format sources](https://github.com/back2zion/ko-pii-guard/blob/main/docs/account-format-sources.md) · [Changelog](https://github.com/back2zion/ko-pii-guard/blob/main/CHANGELOG.md)
 
 ## Why
 
@@ -457,9 +488,13 @@ Apache-2.0. Built on [Microsoft Presidio](https://github.com/microsoft/presidio)
 
 ## 한국어 안내
 
-LLM 서비스의 입력과 출력, 로그에서 주민등록번호, 외국인등록번호, 사업자등록번호, 운전면허번호, 여권번호, 전화번호, 이메일, 카드번호, 계좌번호를 찾아 마스킹합니다. 이름·주소 탐지는 별도로 켜는 실험적 기능으로 개발 중입니다.
+**LLM·RAG 앞단과 로그에서 한국어 개인정보를 가립니다.** 주민등록번호·외국인등록번호·사업자등록번호·운전면허번호·여권번호·전화번호·이메일·카드번호·계좌번호는 규칙으로, **문장 속 한국어 사람 이름**은 선택형 로컬 모델로 찾습니다(`이상 씨가 왔습니다`와 `이상 없습니다`를 구분). Microsoft Presidio 기반이며, 기본으로 꺼져 있는 Presidio 한국 식별번호 탐지기·한국 전화번호 범위·한국어 문맥 단어(`주민번호`, `연락처` 등) 설정을 미리 해 두었습니다.
 
-Microsoft Presidio에는 한국 식별번호 탐지기가 이미 들어 있습니다. 하지만 기본으로 꺼져 있고, 한국어 처리 설정이 따로 필요하며, 일부 `010` 번호를 놓치고, 한국어 문맥 단어(`주민번호`, `연락처` 등)를 인식하지 못합니다. 이 패키지는 이런 설정을 한 줄로 끝내 줍니다.
+LLM·RAG 서비스에서 프롬프트·문서·로그의 개인정보를 가려야 하는 한국 개발팀을 위한 도구입니다.
+
+```bash
+pip install ko-pii-guard
+```
 
 ```python
 from ko_pii_guard import KoreanPIIGuard
@@ -468,6 +503,25 @@ guard = KoreanPIIGuard()
 guard.mask("주민번호 900101-1234567, 연락처 010-0000-0000")
 # '주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>'
 ```
+
+문장 속 이름은 직접 켜야 합니다. `ner` 선택 기능과 고정 모델 내려받기는 아직 PyPI 에 올리지 않은 0.3.0 작업본에 있습니다([설치 방법](#experimental-names-and-addresses-in-sentences)).
+
+```python
+from ko_pii_guard import SUPPORTED_ENTITIES, KoreanPIIGuard
+from ko_pii_guard.ner import KoreanNER
+
+guard = KoreanPIIGuard(entities=SUPPORTED_ENTITIES, ner=KoreanNER.from_pretrained())
+guard.mask("이상 씨가 서류를 제출했습니다.")  # '<KR_NAME> 씨가 서류를 제출했습니다.'
+```
+
+**이름 탐지 정확도** — 공개 KDPII v1 대화체 시험 분할 4,890문장, 이름 176구간, 구간·유형 정확 일치 기준:
+
+| 설정 | F1 | 정밀도 | 재현율 | 완전히 가린 이름 | 이름 없는 문장의 오탐 |
+|---|---:|---:|---:|---:|---:|
+| 선택형 로컬 NER (E5, 임계값 0.9) | **86.88%** | 89.22% | 84.66% | 159/176 | 8/4,722 |
+| 규칙만 (기본) | 0% | 0% | 0% | 1/176 | — |
+
+출처: [`kdpii-full-test-e5-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-e5-accuracy-2026-10-14.json), [`kdpii-full-test-rules-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-rules-accuracy-2026-10-14.json), 방법은 [평가 문서](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md). 공개 대화체 자료이며 업무 문서 정확도는 검증되지 않았습니다.
 
 - 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
 - 기본 패키지와 로컬 NER은 Python 3.14에서 확인했습니다. 현재 잠금된 `guardrails-ai` 0.11.0의 지원 범위는 Python 3.10~3.13이므로 Guardrails 연동은 그 버전에서 설치하세요.
