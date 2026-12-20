@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — Unreleased
 
 - Load the default `e5` NER model from its renamed Hugging Face repository
   `Prakani-Harness/korean-pii-e5-base` at the same pinned revision. Offline

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "ko-pii-guard"
-version = "0.2.0"
+version = "0.3.0"
 description = "Detect and mask Korean personal information (RRN, phone, business number, and more) with Microsoft Presidio, in one line."
 readme = "README.md"
 license = "Apache-2.0"
@@ -16,6 +16,7 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Natural Language :: Korean",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -50,6 +51,8 @@ torch = { index = "pytorch-cpu" }
 
 [project.urls]
 Homepage = "https://github.com/back2zion/ko-pii-guard"
+Documentation = "https://github.com/back2zion/ko-pii-guard#readme"
+Changelog = "https://github.com/back2zion/ko-pii-guard/blob/main/CHANGELOG.md"
 Issues = "https://github.com/back2zion/ko-pii-guard/issues"
 
 [tool.hatch.build.targets.wheel]
