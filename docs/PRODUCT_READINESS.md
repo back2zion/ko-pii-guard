@@ -109,3 +109,15 @@ PyPI·Hugging Face 공개 API 조회만 했다. 전체 테스트·CI·벤치마�
 같은 폴더가 바로 위에 이미 `.pytest_cache/`, `.ruff_cache/` 로 무시되고 있어 동작은 바뀌지
 않는 중복이다. 해롭지 않지만 필요도 없으므로 **이번 작업에서는 건드리지 않고 남겨 둔다**
 (커밋할지 버릴지는 소유자가 정함).
+
+## 8. 이번 작업 결과 (2026-12-21, 로컬 커밋만 · 푸시·배포·태그 없음)
+
+| 커밋 | 내용 |
+|---|---|
+| `0e9036a` | 이 점검 문서 추가 |
+| `05cd88c` | 기본 e5 모델을 새 저장소 ID 로, 옛 ID 의 캐시·체크포인트도 인정(단위 테스트 4개 `tests/test_model_source.py` 통과) |
+| `e35835e` | README 상대 링크 37개를 GitHub 절대 주소로, 모델 이름 갱신, 개인 로컬 경로 언급 제거 |
+| `43da72d` | 버전 0.3.0, CHANGELOG 절 이름, Documentation·Changelog URL, OS 분류자, `uv.lock` 의 자체 버전 한 줄 |
+
+남은 것: `scripts/train_name_*.py` 는 재현 기록과 캐시 키에 옛 모델 ID 를 쓰므로 그대로 둠(배포물 아님).
+wheel/sdist 빌드는 이번에 돌리지 않았다 — 배포 워크플로가 빌드 후 `check_distribution.py` 로 확인한다.
