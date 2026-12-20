@@ -80,9 +80,12 @@ def deduplicate_results(results: Sequence[RecognizerResult]) -> list[RecognizerR
     A result is discarded if an already-kept result of the same entity contains
     it. Higher scores are considered first, then earlier starts and longer spans.
     Crossing spans and differently typed nested spans are retained. Zero-score
-    results are removed, matching EntityRecognizer.remove_duplicates.
+    results are removed, matching EntityRecognizer.remove_duplicates. Exact ties
+    across entity types are ordered by entity name, as Presidio does, rather than
+    by hash-seed-dependent set iteration.
     """
-    ordered = sorted(set(results), key=lambda r: (-r.score, r.start, -(r.end - r.start)))
+    ordered = sorted(set(results),
+                     key=lambda r: (-r.score, r.start, -(r.end - r.start), str(r.entity_type)))
     starts_by_entity: dict[str, set[int]] = {}
     for result in ordered:
         starts_by_entity.setdefault(result.entity_type, set()).add(result.start)
