@@ -12,11 +12,11 @@ guard.mask("홍길동 고객(주민번호 900101-1234567, 연락처 010-0000-000
 
 [한국어 안내](#한국어-안내)
 
-[제품 요구사항과 개발 우선순위](docs/PRD.md)
+[제품 요구사항과 개발 우선순위](https://github.com/back2zion/ko-pii-guard/blob/main/docs/PRD.md)
 
 This checkout includes **unreleased improvements** beyond PyPI v0.2.0. Use the
 [development installation](#development) to try them. See [evaluation results and
-reproduction commands](docs/evaluation.md) and [account-format sources](docs/account-format-sources.md).
+reproduction commands](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md) and [account-format sources](https://github.com/back2zion/ko-pii-guard/blob/main/docs/account-format-sources.md).
 
 ## Why
 
@@ -141,7 +141,7 @@ with `python -m ko_pii_guard.ner --download` after installing the `ner` extra.
 `--ner-model kcelectra` is available for local comparisons; E5 remains the default.
 `--ner-threshold` defaults to 0.9. No model files are fetched during CLI masking.
 For an annotated local comparison of complete JSON fields, see the
-[structured corpus evaluator](docs/structured-evaluation.md). It reports masking
+[structured corpus evaluator](https://github.com/back2zion/ko-pii-guard/blob/main/docs/structured-evaluation.md). It reports masking
 accuracy without timing or exporting record values.
 
 ### Guardrails AI
@@ -218,16 +218,17 @@ Setup explicitly downloads pinned model weights (about 555 MB); model loading is
 offline by default and document text stays local. This checkout uses CPU PyTorch.
 NER is more expensive than the default rules: create and reuse the model once.
 Long inputs use overlapping token windows. Model confidence is not a calibrated
-probability. See [sources and model license declarations](docs/name-address-sources.md),
-[name span annotation contract](docs/name-span-contract.md), and
-[technical regression evaluation](docs/name-address-evaluation.md) for scope and limits.
-The default model is `FrameByFrame/korean-pii-e5-base` at a fixed revision. We do
+probability. See [sources and model license declarations](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-sources.md),
+[name span annotation contract](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md), and
+[technical regression evaluation](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-evaluation.md) for scope and limits.
+The default model is `Prakani-Harness/korean-pii-e5-base` (formerly
+`FrameByFrame/korean-pii-e5-base`; snapshots cached under that name still load) at a fixed revision. We do
 not apply its model card's suffix-removal heuristic: characters such as `은` can
 belong to the name itself. Explicit non-person fields and missing-value markers
 veto model predictions; address predictions need a numeric component. Filename
 context does not suppress names: `김철수_이력서.pdf` contains a detectable name.
 
-An opt-in [contextual name model v11](artifacts/name-context-v11/README.md)
+An opt-in [contextual name model v11](https://github.com/back2zion/ko-pii-guard/blob/main/artifacts/name-context-v11/README.md)
 is preserved for reproducing the synthetic regression experiments. **It is not
 recommended as an improvement for general prose:** an external KLUE sample
 showed lower accuracy than the original E5 runtime.
@@ -239,9 +240,9 @@ showed lower accuracy than the original E5 runtime.
 
 These are separate measurements: an incorrect boundary can still cover the
 whole name. Coverage here was calculated from predicted span unions. See the
-[external report](benchmarks/results/name-span-v1-external.json). This sample
+[external report](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/name-span-v1-external.json). This sample
 is now development data and cannot establish the generalization of subsequent
-changes. The new [real-text and character-boundary experiment](docs/name-generalization-v1.md)
+changes. The new [real-text and character-boundary experiment](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-generalization-v1.md)
 separates training, selection, fresh evaluation, and actual masking checks.
 
 The new LoRA/character candidate **failed the adoption gate**. With the candidate
@@ -257,9 +258,9 @@ before inference, without replacement. KLUE still had 12 previously masked names
 newly exposed. KDPII had 101 non-person sentences incorrectly masked versus one
 for E5. These name-only experiments use guard `score_threshold=0.0` (the library
 default is 0.4); they do not describe default-setting accuracy. The candidate is
-not promoted. See the [full results and gate](docs/name-generalization-v1.md).
+not promoted. See the [full results and gate](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-generalization-v1.md).
 The completed integration run passed 1,726 tests; model-quality gates are separate.
-The [multisource experiment](docs/name-multisource-v2.md) separates whole-span evidence
+The [multisource experiment](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-multisource-v2.md) separates whole-span evidence
 from character coverage and requires every development source to pass before
 opening a fresh evaluation split. All 40 policies using the fixed LoRA weights
 failed that gate. A separate head trained with conversational data also failed
@@ -277,14 +278,14 @@ previously correct name ("가르시아", a foreign surname already gold-tagged
 `PS` in KLUE-NER), a regression with no offsetting gain anywhere. The
 automatic release gate correctly rejects it
 (`quality_gate_passed: false` in
-[`name-multisource-v2-release-decision.json`](benchmarks/results/name-multisource-v2-release-decision.json));
+[`name-multisource-v2-release-decision.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/name-multisource-v2-release-decision.json));
 an earlier draft of this README incorrectly described a human override
 shipping this checkpoint anyway, based on comparing it against a different,
 already-rejected candidate's numbers instead of against the baseline it is
 actually evaluated against. That override is retracted: the checkpoint
-([`artifacts/name-multisource-v2-verified`](artifacts/name-multisource-v2-verified))
+([`artifacts/name-multisource-v2-verified`](https://github.com/back2zion/ko-pii-guard/blob/main/artifacts/name-multisource-v2-verified))
 is **not promoted**, and the shipped default stays the original E5 baseline.
-See [the retraction](docs/name-multisource-v2.md#운영-배포-결정-게이트-통과가-아닌-사람의-승인-철회)
+See [the retraction](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-multisource-v2.md#운영-배포-결정-게이트-통과가-아닌-사람의-승인-철회)
 for what was wrong and why. These experiments are name-only at guard threshold
 0.0 (default 0.4). Upstream E5 training exposure has not been independently
 audited. General prose name-recognition errors remain unresolved; passing
@@ -308,10 +309,10 @@ establish accuracy on arbitrary real-world text.
 V11 preserves all existing name decoders and refines learned non-person filtering
 with hard-example replay and stricter name retention. V10 was rejected for losing
 a previously correct name despite better aggregate scores. See
-[evaluation and reproduction](docs/name-context-v11-evaluation.md),
-[regression contracts and experiment history](docs/name-context-nonregression.md),
-and the [research review](docs/name-context-research.md).
-A research-only [joint span experiment](docs/name-span-experiment-v1.md) evaluates
+[evaluation and reproduction](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-v11-evaluation.md),
+[regression contracts and experiment history](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-nonregression.md),
+and the [research review](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-research.md).
+A research-only [joint span experiment](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-experiment-v1.md) evaluates
 span scoring and global selection; it does not replace the default runtime.
 
 Detection and replacement policy are separate. `analyze` always reports accepted
@@ -360,7 +361,7 @@ Account recall below is measured on synthetic data, 200 samples per bank and for
 
 The no-context account case (`코드 …`, undelimited) detects 0/200 as KR_ACCOUNT, by design. Some account candidates match existing identifier recognizers; except for the narrow documented-layout rule below, they are classified as those identifiers rather than KR_ACCOUNT, reducing account recall. Representative layouts are not an exhaustive catalog of each bank's formats.
 
-For two source-backed 13-digit layouts, a matching nearby bank name and an explicit account label now resolve incidental card-checksum matches as `KR_ACCOUNT`. On a fixed additional synthetic development set (seed 20261014, 300 unseparated values each), exact account classification changed from 264/300 to 300/300 for both 농협 and 카카오뱅크. All 600 values were fully masked before and after; this improves entity classification, not masking coverage on those cases. All 72 incidental card matches remained `CREDIT_CARD` under a `카드번호` label, and a separate 300-case 16-digit card collision probe had 0 account mislabels before and after. Reproduce with `python benchmarks/account_collision_benchmark.py --check`; see [evaluation details](docs/evaluation.md). These are generated development cases, not real-world accuracy estimates.
+For two source-backed 13-digit layouts, a matching nearby bank name and an explicit account label now resolve incidental card-checksum matches as `KR_ACCOUNT`. On a fixed additional synthetic development set (seed 20261014, 300 unseparated values each), exact account classification changed from 264/300 to 300/300 for both 농협 and 카카오뱅크. All 600 values were fully masked before and after; this improves entity classification, not masking coverage on those cases. All 72 incidental card matches remained `CREDIT_CARD` under a `카드번호` label, and a separate 300-case 16-digit card collision probe had 0 account mislabels before and after. Reproduce with `python benchmarks/account_collision_benchmark.py --check`; see [evaluation details](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md). These are generated development cases, not real-world accuracy estimates.
 
 False positives: 0 flagged sentences and 0 findings out of 2,200 PII-free sentences (amounts, dates, order numbers, version strings, tracking numbers, account-like references, and product codes).
 
@@ -368,15 +369,15 @@ A separate collision probe (seed 20261009) prepends `은행 계좌 확인:` to s
 
 **Read these numbers with care.** Rules were developed against this same synthetic set. This is a regression benchmark, not an independent real-world accuracy estimate. Issues and PRs with realistic (anonymized) failure cases are very welcome.
 
-A separate **external synthetic slice** from K-PII-Bench contains 500 documents and 831 annotated spans across seven supported types (published test rows 10,000–10,499, zero-based; fixed revision and hashes in the [reports](benchmarks/results)). These documents were reserved until the detection changes were complete. Exact-span precision / recall / F1 changed from **97.67% / 65.70% / 78.56%** in v0.2.0 to **99.58% / 84.96% / 91.69%**. This is not a real-world false-positive rate, nor a comparison against other libraries. The authors' data includes format/checksum mismatches; all original labels remain in the denominator. See [methodology and limitations](docs/evaluation.md).
+A separate **external synthetic slice** from K-PII-Bench contains 500 documents and 831 annotated spans across seven supported types (published test rows 10,000–10,499, zero-based; fixed revision and hashes in the [reports](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results)). These documents were reserved until the detection changes were complete. Exact-span precision / recall / F1 changed from **97.67% / 65.70% / 78.56%** in v0.2.0 to **99.58% / 84.96% / 91.69%**. This is not a real-world false-positive rate, nor a comparison against other libraries. The authors' data includes format/checksum mismatches; all original labels remain in the denominator. See [methodology and limitations](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md).
 
-A separate [finance-style synthetic development sample](docs/kiii-evaluation.md) of 60 documents and 1,456 supported structured-identifier spans scored **74.89% exact-span F1** for both the pre-work baseline and this checkout. Fully masked gold spans were **951/1,456**; **45/60 documents** had at least one incompletely masked gold span. Predictions overlapped **42/225** annotated hard-negative spans, mainly example placeholders and public contacts. On a different, reserved 60-document slice from the same public dataset (1,396 gold spans), baseline and current exact-span F1 were both **77.05%**; **940/1,396** spans were fully masked and **47/60** documents retained an incompletely masked gold span. Predictions overlapped **37/209** hard-negative spans. The reserved slice has since been inspected and is now a regression set. Neither synthetic score establishes accuracy on private business records.
+A separate [finance-style synthetic development sample](https://github.com/back2zion/ko-pii-guard/blob/main/docs/kiii-evaluation.md) of 60 documents and 1,456 supported structured-identifier spans scored **74.89% exact-span F1** for both the pre-work baseline and this checkout. Fully masked gold spans were **951/1,456**; **45/60 documents** had at least one incompletely masked gold span. Predictions overlapped **42/225** annotated hard-negative spans, mainly example placeholders and public contacts. On a different, reserved 60-document slice from the same public dataset (1,396 gold spans), baseline and current exact-span F1 were both **77.05%**; **940/1,396** spans were fully masked and **47/60** documents retained an incompletely masked gold span. Predictions overlapped **37/209** hard-negative spans. The reserved slice has since been inspected and is now a regression set. Neither synthetic score establishes accuracy on private business records.
 
-For the same reserved documents converted to explicit typed JSON fields, full-field masking rose from **1,025/3,020** at the structured-API baseline to **2,439/3,020** in the current default mode. `strict_fields=True` masked **3,020/3,020** positive fields, while both modes changed **37/209** untyped hard-negative fields. The sample does not measure overmasking of negative values inside typed fields. See the [structured evaluation](docs/structured-evaluation.md) for the different task and denominator. These accuracy figures contain no processing-time measurement.
+For the same reserved documents converted to explicit typed JSON fields, full-field masking rose from **1,025/3,020** at the structured-API baseline to **2,439/3,020** in the current default mode. `strict_fields=True` masked **3,020/3,020** positive fields, while both modes changed **37/209** untyped hard-negative fields. The sample does not measure overmasking of negative values inside typed fields. See the [structured evaluation](https://github.com/back2zion/ko-pii-guard/blob/main/docs/structured-evaluation.md) for the different task and denominator. These accuracy figures contain no processing-time measurement.
 
-On a nested 20-document short-text slice, opt-in name/address NER scored **72.81% exact-span F1** and fully masked **161/233** annotated spans; **16/20 documents** still had an incompletely masked gold span. Rules alone scored **20.15% F1**. Both source versions produced the same results; see the [scope and per-type counts](docs/kiii-evaluation.md).
+On a nested 20-document short-text slice, opt-in name/address NER scored **72.81% exact-span F1** and fully masked **161/233** annotated spans; **16/20 documents** still had an incompletely masked gold span. Rules alone scored **20.15% F1**. Both source versions produced the same results; see the [scope and per-type counts](https://github.com/back2zion/ko-pii-guard/blob/main/docs/kiii-evaluation.md).
 
-On the [full public KDPII v1 conversational test diagnostic](docs/evaluation.md), one of 4,891 source sentences was excluded because its PII annotations overlap. With opt-in E5 NER, both the original baseline and this checkout scored **86.88% exact-name F1** on the remaining 4,890 sentences and 176 name spans. Actual stars fully masked **159/176** spans; **17/168** name-positive sentences retained an incompletely masked name. This public conversation set includes the earlier 500-sentence sample and is not an independent business-data evaluation.
+On the [full public KDPII v1 conversational test diagnostic](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md), one of 4,891 source sentences was excluded because its PII annotations overlap. With opt-in E5 NER, both the original baseline and this checkout scored **86.88% exact-name F1** on the remaining 4,890 sentences and 176 name spans. Actual stars fully masked **159/176** spans; **17/168** name-positive sentences retained an incompletely masked name. This public conversation set includes the earlier 500-sentence sample and is not an independent business-data evaluation.
 With NER off, the same full set scored **0% exact-name F1** and fully masked only **1/176** name spans. The E5 result does not describe the default rules-only profile.
 
 ## Experimental name/address evaluation
@@ -386,12 +387,12 @@ sets help diagnose missed names, ordinary-word false positives and incorrect spa
 boundaries; they do not establish real-world accuracy. Current model selection
 and thresholds used these development cases.
 
-The [technical regression report](docs/name-address-evaluation.md) records results
-and reproduction details. The [name span contract](docs/name-span-contract.md)
+The [technical regression report](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-evaluation.md) records results
+and reproduction details. The [name span contract](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)
 defines what counts as a name, while the
-[context evaluation protocol](docs/name-context-evaluation.md) freezes the challenge
+[context evaluation protocol](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md) freezes the challenge
 set before baseline evaluation and controlled scoring experiments. See the
-[research sources](docs/name-address-sources.md) for methods considered and the
+[research sources](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-sources.md) for methods considered and the
 distinction between reading a paper and implementing its method.
 
 ## Design notes
@@ -407,7 +408,7 @@ distinction between reading a paper and implementing its method.
 - **Calendar checks.** Unlabeled RRN/FRN candidates with impossible birth dates are rejected. An explicit Korean identifier label keeps a mistyped value eligible for masking. No new checksum requirement is imposed on post-2020 identifiers.
 - **Known gaps.** Identifiers glued together with no separator can be partly missed or mislabeled. A confidence score is a heuristic, not a calibrated probability. A regex timeout raises an error rather than returning partially screened input.
 - **Offline use.** Email validation uses the bundled public-suffix snapshot with network fetching and disk cache disabled. Update dependencies to refresh the snapshot. The core detector makes no network calls; optional Guardrails telemetry is separate.
-- **Performance.** Project-owned deduplication and overlap selection use O(n log n) algorithms. Regex matching and phone parsing have their own costs, so this is not a whole-pipeline complexity guarantee. See [measured API timings](docs/evaluation.md).
+- **Performance.** Project-owned deduplication and overlap selection use O(n log n) algorithms. Regex matching and phone parsing have their own costs, so this is not a whole-pipeline complexity guarantee. See [measured API timings](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md).
 
 ## Disclaimer
 
@@ -430,13 +431,12 @@ Keep `uv.lock` under version control. CI uses the same locked dependencies. For 
 
 Further reading: [CAPID (2026)](https://arxiv.org/abs/2602.10074) and [SPY (NAACL 2025)](https://aclanthology.org/2025.naacl-srw.23/). Their methods are not implemented in this package, and their results do not establish Korean bank-account accuracy.
 
-For Korean usage and contribution guidance, see [개발·평가 안내](docs/development.md).
+For Korean usage and contribution guidance, see [개발·평가 안내](https://github.com/back2zion/ko-pii-guard/blob/main/docs/development.md).
 To compare a baseline with this checkout on locally annotated business documents, see
-[비공개 실무 문서 평가](docs/private-evaluation.md). The evaluator keeps source text out of reports.
-The local evaluation kit is under `ko-pii-guard-evaluation` in the user's Downloads
-folder; its templates, validation scripts and sampling matrix help prepare a private
-holdout without committing raw records. For a release decision, use the separate
-[business-data readiness checklist](docs/release-readiness.md). No annotated private
+[비공개 실무 문서 평가](https://github.com/back2zion/ko-pii-guard/blob/main/docs/private-evaluation.md). The evaluator keeps source text out of reports.
+Prepare that private holdout (annotation templates, validation and sampling) outside
+this repository, and never commit raw records. For a release decision, use the separate
+[business-data readiness checklist](https://github.com/back2zion/ko-pii-guard/blob/main/docs/release-readiness.md). No annotated private
 business holdout has been supplied, so practical-data accuracy and readiness for
 automatic redaction remain unverified.
 
@@ -469,10 +469,10 @@ guard.mask("주민번호 900101-1234567, 연락처 010-0000-0000")
 # '주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>'
 ```
 
-- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](docs/name-span-contract.md)과 [문맥 평가 계획](docs/name-context-evaluation.md)을 참고하세요.
+- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
 - 기본 패키지와 로컬 NER은 Python 3.14에서 확인했습니다. 현재 잠금된 `guardrails-ai` 0.11.0의 지원 범위는 Python 3.10~3.13이므로 Guardrails 연동은 그 버전에서 설치하세요.
 - 주소는 도로명/지번·건물번호·일부 상세주소를 탐지하며 전국 주소의 존재 여부를 검증하지 않습니다. 이름·주소 기능은 현재 작업 트리에 포함된 미배포 기능입니다. 건강보험증 번호는 지원하지 않습니다.
 - 계좌번호는 형식과 앞쪽 문맥으로 탐지하며 실제 계좌의 유효성을 검증하지 않습니다. 구분자 없는 숫자는 문맥이 필수이고, 기존 식별번호와 겹치면 기존 유형을 우선합니다.
-- 식별번호 정확도 표는 합성 데이터 기준이며, 규칙을 같은 데이터로 다듬었기 때문에 실제 환경에서는 더 낮을 수 있습니다. 이름·주소의 소규모 개발 회귀 결과는 [기술 평가 문서](docs/name-address-evaluation.md)에 기록하며 일반적인 정확도로 제시하지 않습니다.
+- 식별번호 정확도 표는 합성 데이터 기준이며, 규칙을 같은 데이터로 다듬었기 때문에 실제 환경에서는 더 낮을 수 있습니다. 이름·주소의 소규모 개발 회귀 결과는 [기술 평가 문서](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-evaluation.md)에 기록하며 일반적인 정확도로 제시하지 않습니다.
 - 별도 예약한 공개 합성 60문서에서 문장형 정확 구간 F1은 기존·현재 모두 77.05%였고, 60문서 중 47문서에 미가림 정답이 남았습니다. 같은 문서를 명시적 유형 JSON 필드로 바꾸면 전체 가림이 기준 1,025/3,020에서 현재 기본 모드 2,439/3,020으로 늘었습니다. 엄격 모드는 3,020/3,020을 가렸지만 유형 필드 안의 음성값 과잉 가림은 이 자료에서 측정되지 않았습니다. 실무 원문 정확도는 별도 주석 평가가 없어 아직 검증되지 않았습니다.
 - 개인정보 보호법 준수를 보장하지 않습니다. 유출 위험을 줄이는 보조 도구로 사용하세요.

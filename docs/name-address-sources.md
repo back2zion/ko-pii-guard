@@ -12,7 +12,7 @@
 
 | 항목 | 확인한 값 |
 |---|---|
-| 저장소 | [`FrameByFrame/korean-pii-e5-base`](https://huggingface.co/FrameByFrame/korean-pii-e5-base) |
+| 저장소 | [`Prakani-Harness/korean-pii-e5-base`](https://huggingface.co/Prakani-Harness/korean-pii-e5-base) (구 이름 `FrameByFrame/korean-pii-e5-base`, 2026-12-21 확인. revision·MIT 선언 동일) |
 | 프로필 | `e5` — `KoreanNER`의 기본 모델 |
 | 고정 revision | `a308c54b4407819624a5661e31e162a269f39818` |
 | 공개·최종 수정 | 2026-06-09·2026-06-10, Hugging Face API 메타데이터 기준 |
@@ -24,10 +24,10 @@
 | 기반 모델 | `intfloat/multilingual-e5-base`, MIT 선언 |
 | 기본 NER 임계값 | `0.9`; 모델 신뢰도이며 보정된 정확도·확률 보장이 아님 |
 
-고정 버전의 [모델 카드](https://huggingface.co/FrameByFrame/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/README.md),
-[설정](https://huggingface.co/FrameByFrame/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/config.json),
-[토크나이저 설정](https://huggingface.co/FrameByFrame/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/tokenizer_config.json),
-[LICENSE](https://huggingface.co/FrameByFrame/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/LICENSE)를
+고정 버전의 [모델 카드](https://huggingface.co/Prakani-Harness/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/README.md),
+[설정](https://huggingface.co/Prakani-Harness/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/config.json),
+[토크나이저 설정](https://huggingface.co/Prakani-Harness/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/tokenizer_config.json),
+[LICENSE](https://huggingface.co/Prakani-Harness/korean-pii-e5-base/blob/a308c54b4407819624a5661e31e162a269f39818/LICENSE)를
 확인했습니다. 미세조정 모델의 LICENSE는 저작권자를 Vijayachandran Mariappan으로 명시하며,
 [기반 모델](https://huggingface.co/intfloat/multilingual-e5-base)의 MIT 라이선스와
 학습 자료 KDPII의 CC BY 4.0도 명시합니다. 기반 모델의 허가만으로 미세조정 가중치의
