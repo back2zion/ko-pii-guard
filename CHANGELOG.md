@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Load the default `e5` NER model from its renamed Hugging Face repository
+  `Prakani-Harness/korean-pii-e5-base` at the same pinned revision. Offline
+  loading still finds snapshots cached under the previous
+  `FrameByFrame/korean-pii-e5-base` ID, and name context checkpoints recorded
+  with that ID remain accepted.
 - Batch CSV masking across bounded groups of rows, accept cells beyond Python's
   default 128 KiB CSV limit, and clean mode-0600 staging files after catchable
   POSIX interrupts. Preserve the previous per-row output across mixed-field

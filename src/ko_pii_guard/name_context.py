@@ -13,6 +13,8 @@ import torch
 from safetensors.torch import load_file
 from torch import nn
 
+from ko_pii_guard.ner import accepted_model_ids
+
 FORMAT_VERSION = 1
 CHAR_BUCKETS = 4096
 HEAD_LABELS = ("O", "B-private_person", "I-private_person", "E-private_person", "S-private_person")
@@ -133,7 +135,7 @@ def load_name_head(path: str | Path, *, model_id: str, revision: str, device: st
     config = json.loads((path / "name_context_config.json").read_text(encoding="utf-8"))
     if (
         config.get("format_version") != FORMAT_VERSION
-        or config.get("base_model_id") != model_id
+        or config.get("base_model_id") not in accepted_model_ids(model_id)
         or config.get("base_revision") != revision
         or config.get("labels") != list(HEAD_LABELS)
         or config.get("char_buckets") != CHAR_BUCKETS

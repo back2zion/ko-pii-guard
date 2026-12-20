@@ -13,10 +13,15 @@ from typing import Any
 from presidio_analyzer import RecognizerResult
 
 MODELS = {
-    "e5": ("FrameByFrame/korean-pii-e5-base", "a308c54b4407819624a5661e31e162a269f39818"),
+    "e5": ("Prakani-Harness/korean-pii-e5-base", "a308c54b4407819624a5661e31e162a269f39818"),
     "kcelectra": ("kiyuyeon/pii-ner-kcelectra", "cf4b4d54fe0c4168c2796a186ea4cb238b6557ca"),
 }
 MODEL_ID, MODEL_REVISION = MODELS["e5"]
+# Hugging Face repository renames. The revision is unchanged, so snapshots cached
+# and checkpoints trained under a previous ID remain valid for the current one.
+LEGACY_MODEL_IDS = {
+    "Prakani-Harness/korean-pii-e5-base": ("FrameByFrame/korean-pii-e5-base",),
+}
 _LABELS = {"NAME": "KR_NAME", "ADDR": "KR_ADDRESS",
            "private_person": "KR_NAME", "private_address": "KR_ADDRESS"}
 
@@ -74,11 +79,14 @@ class KoreanNER:
         except ImportError as error:
             raise ImportError("Install the ner extra: uv sync --extra ner") from error
         model_id, revision = _model_source(model)
-        source = str(model_path) if model_path is not None else model_id
         options = {"local_files_only": local_files_only, "trust_remote_code": False}
         if model_path is None:
             options["revision"] = revision
-        tokenizer = AutoTokenizer.from_pretrained(source, use_fast=True, **options)
+        # Offline loading also finds snapshots cached under a previous repository ID.
+        sources = ((str(model_path),) if model_path is not None
+                   else accepted_model_ids(model_id) if local_files_only else (model_id,))
+        source, tokenizer = _load_first_available(
+            sources, lambda s: AutoTokenizer.from_pretrained(s, use_fast=True, **options))
         classifier = AutoModelForTokenClassification.from_pretrained(
             source, use_safetensors=True, **options
         )
@@ -238,6 +246,22 @@ def _decode_tokens(tokens: dict[tuple[int, int], tuple[int, str, float]],
             active, scores = None, []
     flush()
     return results
+
+
+def accepted_model_ids(model_id: str) -> tuple[str, ...]:
+    """Return the current repository ID followed by IDs it was renamed from."""
+    return (model_id, *LEGACY_MODEL_IDS.get(model_id, ()))
+
+
+def _load_first_available(sources, loader):
+    """Load from the first source that works; report the first source's error."""
+    first_error = None
+    for source in sources:
+        try:
+            return source, loader(source)
+        except OSError as error:
+            first_error = first_error or error
+    raise first_error
 
 
 def _model_source(model: str) -> tuple[str, str]:
