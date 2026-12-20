@@ -37,3 +37,26 @@ def test_offline_load_reports_the_current_id_error_when_no_cache_exists():
 
     with pytest.raises(OSError, match="missing Prakani-Harness"):
         _load_first_available(accepted_model_ids("Prakani-Harness/korean-pii-e5-base"), loader)
+
+
+def test_model_loads_in_float32_regardless_of_checkpoint_dtype(monkeypatch):
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    from ko_pii_guard.ner import KoreanNER
+
+    captured = {}
+
+    class Stop(Exception):
+        pass
+
+    def fake_model(source, **kwargs):
+        captured.update(kwargs)
+        raise Stop
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained",
+                        lambda source, **kwargs: object())
+    monkeypatch.setattr(transformers.AutoModelForTokenClassification, "from_pretrained",
+                        fake_model)
+    with pytest.raises(Stop):
+        KoreanNER.from_pretrained()
+    assert captured["dtype"] is torch.float32

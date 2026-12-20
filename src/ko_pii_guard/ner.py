@@ -75,6 +75,7 @@ class KoreanNER:
         It requires the matching pinned base model, not a custom model_path.
         """
         try:
+            import torch
             from transformers import AutoModelForTokenClassification, AutoTokenizer
         except ImportError as error:
             raise ImportError("Install the ner extra: uv sync --extra ner") from error
@@ -87,8 +88,11 @@ class KoreanNER:
                    else accepted_model_ids(model_id) if local_files_only else (model_id,))
         source, tokenizer = _load_first_available(
             sources, lambda s: AutoTokenizer.from_pretrained(s, use_fast=True, **options))
+        # transformers 5 loads checkpoints in their stored dtype (BF16 for E5). Keep
+        # float32: thresholds, name heads and evaluations were built on float32
+        # outputs, and CPU BF16 results vary with the processor's instruction set.
         classifier = AutoModelForTokenClassification.from_pretrained(
-            source, use_safetensors=True, **options
+            source, use_safetensors=True, dtype=torch.float32, **options
         )
         labels = set(classifier.config.id2label.values())
         schemas = ({"B-NAME", "I-NAME", "B-ADDR", "I-ADDR"},

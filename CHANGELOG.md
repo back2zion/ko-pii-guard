@@ -1,7 +1,13 @@
 # Changelog
 
-## 0.3.0 — Unreleased
+## 0.3.0 — 2026-12-21
 
+- Load the optional NER model in float32. transformers 5 otherwise runs the
+  BF16 E5 checkpoint in BF16, whose CPU results vary by processor and differ
+  from the float32 outputs used to train the name context heads and measure
+  the published accuracy.
+- Order exact cross-type ties in duplicate removal by entity name, as
+  Presidio 2.2.366 does, instead of hash-seed-dependent set order.
 - Load the default `e5` NER model from its renamed Hugging Face repository
   `Prakani-Harness/korean-pii-e5-base` at the same pinned revision. Offline
   loading still finds snapshots cached under the previous
