@@ -46,6 +46,7 @@ from ko_pii_guard.context import (
     has_korean_context,
     require_context_for_undelimited,
 )
+from ko_pii_guard.name_rules import recognize_contextual_names
 from ko_pii_guard.names import allows_contextual_name, recognize_name_fields
 from ko_pii_guard.normalization import NormalizedText, normalize_text
 from ko_pii_guard.recognition import collect_results
@@ -232,6 +233,12 @@ class KoreanPIIGuard:
             text and offsets. Disable to analyze only the literal input.
         ner: Optional local contextual name/address model. Without it, KR_NAME
             detects explicit fields and KR_ADDRESS uses bounded address grammar.
+        contextual_names: Also detect names in prose with rules (opt-in, needs
+            KR_NAME): surname + given name after a role word or before an
+            honorific, and given-only names with a particle in a person
+            context. See :mod:`ko_pii_guard.name_rules`. Works with or
+            without ``ner``; rule spans take priority over overlapping model
+            spans, like explicit fields.
     """
 
     def __init__(
@@ -241,6 +248,7 @@ class KoreanPIIGuard:
         *,
         normalize_unicode: bool = True,
         ner: NameAddressNER | None = None,
+        contextual_names: bool = False,
     ):
         if (isinstance(score_threshold, bool)
                 or not isinstance(score_threshold, (int, float))
@@ -259,6 +267,7 @@ class KoreanPIIGuard:
         self.score_threshold = score_threshold
         self.normalize_unicode = normalize_unicode
         self.ner = ner
+        self.contextual_names = bool(contextual_names)
         self._analyzer = _build_analyzer()
 
     def _raw_results(self, text: str) -> list[RecognizerResult]:
@@ -313,7 +322,12 @@ class KoreanPIIGuard:
         selected = _remove_overlaps(filtered)
         extra = []
         if "KR_NAME" in self.entities:
-            extra.extend(recognize_name_fields(text))
+            fields = recognize_name_fields(text)
+            extra.extend(fields)
+            if self.contextual_names:
+                field_spans = SpanIndex(fields)
+                extra.extend(r for r in recognize_contextual_names(text)
+                             if not field_spans.overlaps(r.start, r.end))
         if "KR_ADDRESS" in self.entities:
             extra.extend(recognize_addresses(text))
         if self.ner is not None and {"KR_NAME", "KR_ADDRESS"}.intersection(self.entities):

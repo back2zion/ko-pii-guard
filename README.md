@@ -21,8 +21,8 @@ guard.mask("주민번호 900101-1234567, 연락처 010-0000-0000")
 # '주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>'
 ```
 
-Names in sentences are opt-in. The `ner` extra and pinned model download are part of the
-unreleased 0.3.0 checkout; see [setup](#experimental-names-and-addresses-in-sentences).
+Names in sentences are opt-in. The `ner` extra and pinned model download are available from
+0.3.0; see [setup](#experimental-names-and-addresses-in-sentences).
 
 ```python
 from ko_pii_guard import SUPPORTED_ENTITIES, KoreanPIIGuard
@@ -227,6 +227,19 @@ A bare place name such as `서울` is not a full address.
 
 For general prose, enable the optional **local contextual NER** backend. Name length
 or a surname list cannot distinguish `이상 없습니다` from `이상 씨가 왔습니다`.
+
+Without a model, `contextual_names=True` (unreleased, off by default) adds rules for
+names next to explicit cues: a role word or honorific (`보호자 김민준의`, `이상 씨가`),
+compound surnames, and given-only names with a particle in a person context
+(`친구 다은과`, `예린의 하원`). It uses common name syllables and an ordinary-word
+list, so it misses names without such cues and can still mistake an unusual word
+in a person position; see [document PII evaluation](https://github.com/back2zion/ko-pii-guard/blob/main/docs/doc-pii-evaluation.md).
+
+```python
+guard = KoreanPIIGuard(entities=[*DEFAULT_ENTITIES, "KR_NAME"], contextual_names=True)
+guard.mask("알림장: 하윤은 오후에 친구 채원과 놀았어요.")
+# '알림장: <KR_NAME>은 오후에 친구 <KR_NAME>과 놀았어요.'
+```
 This feature is currently unreleased; install from this checkout:
 
 ```bash
@@ -504,7 +517,7 @@ guard.mask("주민번호 900101-1234567, 연락처 010-0000-0000")
 # '주민번호 <KR_RRN>, 연락처 <PHONE_NUMBER>'
 ```
 
-문장 속 이름은 직접 켜야 합니다. `ner` 선택 기능과 고정 모델 내려받기는 아직 PyPI 에 올리지 않은 0.3.0 작업본에 있습니다([설치 방법](#experimental-names-and-addresses-in-sentences)).
+문장 속 이름은 직접 켜야 합니다. `ner` 선택 기능과 고정 모델 내려받기는 0.3.0 부터 들어 있습니다([설치 방법](#experimental-names-and-addresses-in-sentences)).
 
 ```python
 from ko_pii_guard import SUPPORTED_ENTITIES, KoreanPIIGuard
@@ -523,7 +536,7 @@ guard.mask("이상 씨가 서류를 제출했습니다.")  # '<KR_NAME> 씨가 �
 
 출처: [`kdpii-full-test-e5-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-e5-accuracy-2026-10-14.json), [`kdpii-full-test-rules-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-rules-accuracy-2026-10-14.json), 방법은 [평가 문서](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md). 공개 대화체 자료이며 업무 문서 정확도는 검증되지 않았습니다.
 
-- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
+- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. 모델 없이 쓰려면 아직 배포하지 않은 `contextual_names=True`(기본 꺼짐)로 역할어·호칭 옆 이름(`보호자 김민준의`, `이상 씨가`)과 조사가 붙은 성 없는 아이 이름(`친구 다은과`, `예린의 하원`)을 규칙으로 찾을 수 있습니다([문서 속 개인정보 평가](https://github.com/back2zion/ko-pii-guard/blob/main/docs/doc-pii-evaluation.md)). `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
 - 기본 패키지와 로컬 NER은 Python 3.14에서 확인했습니다. 현재 잠금된 `guardrails-ai` 0.11.0의 지원 범위는 Python 3.10~3.13이므로 Guardrails 연동은 그 버전에서 설치하세요.
 - 주소는 도로명/지번·건물번호·일부 상세주소를 탐지하며 전국 주소의 존재 여부를 검증하지 않습니다. 이름·주소 기능은 현재 작업 트리에 포함된 미배포 기능입니다. 건강보험증 번호는 지원하지 않습니다.
 - 계좌번호는 형식과 앞쪽 문맥으로 탐지하며 실제 계좌의 유효성을 검증하지 않습니다. 구분자 없는 숫자는 문맥이 필수이고, 기존 식별번호와 겹치면 기존 유형을 우선합니다.

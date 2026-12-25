@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.0 — 2026-12-25
+
+- Add opt-in rule-based names in prose, `KoreanPIIGuard(..., contextual_names=True)`
+  with `KR_NAME` (`ko_pii_guard.name_rules`). Surname + given name after a role
+  word (보호자, 신고자, 위원 …) or before an honorific/person noun (씨, 님, 어린이,
+  드림, 앞 …), compound surnames, and two-syllable given-only names with a particle
+  in a person context (하준이가, 친구 다은과, 예린의 하원). Works with or without
+  the NER model; off by default, so existing behavior is unchanged.
+- Add a document-PII benchmark (`benchmarks/doc_pii_benchmark.py`) with two copied
+  synthetic sets and a fresh synthetic holdout. Rules-only recall with the
+  internal wrapper: 42.2% → 100% (v1), 51.0% → 99.0% (v1 holdout),
+  10.7% → 76.8% (fresh holdout, measured once); 0 organization/ordinary-word
+  masks added. With E5: 98.6/92.0/95.5% → 100/99.0/96.9%. No false names on the
+  name-free KDPII v1 test sentences. See `docs/doc-pii-evaluation.md`.
+
 ## 0.3.0 — 2026-12-21
 
 - Load the optional NER model in float32. transformers 5 otherwise runs the
