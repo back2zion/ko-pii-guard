@@ -228,7 +228,7 @@ A bare place name such as `서울` is not a full address.
 For general prose, enable the optional **local contextual NER** backend. Name length
 or a surname list cannot distinguish `이상 없습니다` from `이상 씨가 왔습니다`.
 
-Without a model, `contextual_names=True` (unreleased, off by default) adds rules for
+Without a model, `contextual_names=True` (included since 0.4.0, off by default) adds rules for
 names next to explicit cues: a role word or honorific (`보호자 김민준의`, `이상 씨가`),
 compound surnames, and given-only names with a particle in a person context
 (`친구 다은과`, `예린의 하원`). It uses common name syllables and an ordinary-word
@@ -240,7 +240,7 @@ guard = KoreanPIIGuard(entities=[*DEFAULT_ENTITIES, "KR_NAME"], contextual_names
 guard.mask("알림장: 하윤은 오후에 친구 채원과 놀았어요.")
 # '알림장: <KR_NAME>은 오후에 친구 <KR_NAME>과 놀았어요.'
 ```
-This feature is currently unreleased; install from this checkout:
+The `ner` extra is included since 0.3.0 (`pip install "ko-pii-guard[ner]"`). From a checkout:
 
 ```bash
 uv sync --frozen --extra dev --extra ner
@@ -536,9 +536,9 @@ guard.mask("이상 씨가 서류를 제출했습니다.")  # '<KR_NAME> 씨가 �
 
 출처: [`kdpii-full-test-e5-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-e5-accuracy-2026-10-14.json), [`kdpii-full-test-rules-accuracy-2026-10-14.json`](https://github.com/back2zion/ko-pii-guard/blob/main/benchmarks/results/kdpii-full-test-rules-accuracy-2026-10-14.json), 방법은 [평가 문서](https://github.com/back2zion/ko-pii-guard/blob/main/docs/evaluation.md). 공개 대화체 자료이며 업무 문서 정확도는 검증되지 않았습니다.
 
-- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. 모델 없이 쓰려면 아직 배포하지 않은 `contextual_names=True`(기본 꺼짐)로 역할어·호칭 옆 이름(`보호자 김민준의`, `이상 씨가`)과 조사가 붙은 성 없는 아이 이름(`친구 다은과`, `예린의 하원`)을 규칙으로 찾을 수 있습니다([문서 속 개인정보 평가](https://github.com/back2zion/ko-pii-guard/blob/main/docs/doc-pii-evaluation.md)). `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
+- 이름·주소는 개발 중인 실험적 기능이며 명시적으로 켜야 합니다. 이름 규칙은 명시적인 이름 필드를 탐지합니다. 일반 문장에는 선택적인 로컬 NER 모델을 연결해야 합니다. 모델 없이 쓰려면 0.4.0부터 포함된 `contextual_names=True`(기본 꺼짐)로 역할어·호칭 옆 이름(`보호자 김민준의`, `이상 씨가`)과 조사가 붙은 성 없는 아이 이름(`친구 다은과`, `예린의 하원`)을 규칙으로 찾을 수 있습니다([문서 속 개인정보 평가](https://github.com/back2zion/ko-pii-guard/blob/main/docs/doc-pii-evaluation.md)). `이상`, `소망`처럼 일반 단어와 같은 이름은 문맥으로 판단하며, 모델도 오탐·미탐과 조사 경계 오류가 있습니다. [주석 계약](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-span-contract.md)과 [문맥 평가 계획](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-context-evaluation.md)을 참고하세요.
 - 기본 패키지와 로컬 NER은 Python 3.14에서 확인했습니다. 현재 잠금된 `guardrails-ai` 0.11.0의 지원 범위는 Python 3.10~3.13이므로 Guardrails 연동은 그 버전에서 설치하세요.
-- 주소는 도로명/지번·건물번호·일부 상세주소를 탐지하며 전국 주소의 존재 여부를 검증하지 않습니다. 이름·주소 기능은 현재 작업 트리에 포함된 미배포 기능입니다. 건강보험증 번호는 지원하지 않습니다.
+- 주소는 도로명/지번·건물번호·일부 상세주소를 탐지하며 전국 주소의 존재 여부를 검증하지 않습니다. 이름·주소 기능은 0.3.0부터 포함되어 있습니다(직접 켜야 함). 건강보험증 번호는 지원하지 않습니다.
 - 계좌번호는 형식과 앞쪽 문맥으로 탐지하며 실제 계좌의 유효성을 검증하지 않습니다. 구분자 없는 숫자는 문맥이 필수이고, 기존 식별번호와 겹치면 기존 유형을 우선합니다.
 - 식별번호 정확도 표는 합성 데이터 기준이며, 규칙을 같은 데이터로 다듬었기 때문에 실제 환경에서는 더 낮을 수 있습니다. 이름·주소의 소규모 개발 회귀 결과는 [기술 평가 문서](https://github.com/back2zion/ko-pii-guard/blob/main/docs/name-address-evaluation.md)에 기록하며 일반적인 정확도로 제시하지 않습니다.
 - 별도 예약한 공개 합성 60문서에서 문장형 정확 구간 F1은 기존·현재 모두 77.05%였고, 60문서 중 47문서에 미가림 정답이 남았습니다. 같은 문서를 명시적 유형 JSON 필드로 바꾸면 전체 가림이 기준 1,025/3,020에서 현재 기본 모드 2,439/3,020으로 늘었습니다. 엄격 모드는 3,020/3,020을 가렸지만 유형 필드 안의 음성값 과잉 가림은 이 자료에서 측정되지 않았습니다. 실무 원문 정확도는 별도 주석 평가가 없어 아직 검증되지 않았습니다.
